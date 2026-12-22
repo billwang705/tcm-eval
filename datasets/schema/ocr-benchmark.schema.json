@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tcm-eval.github.io/schemas/ocr-benchmark.schema.json",
+  "title": "TCM Ancient Book & Prescription OCR Benchmark",
+  "type": "object",
+  "required": ["meta", "categories", "models"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "pareto_title", "version", "updated_at", "is_demo_data", "hardware_footnote"],
+      "properties": {
+        "title": { "type": "string" },
+        "pareto_title": { "type": "string" },
+        "version": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "is_demo_data": { "type": "boolean" },
+        "hardware_footnote": { "type": "string" },
+        "sample_summary": { "type": "string" }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "group", "sample_pages"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "group": { "type": "string", "enum": ["regular", "irregular"] },
+          "description": { "type": "string" },
+          "sample_pages": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "organization",
+          "cer_by_category",
+          "entity_cer_by_category",
+          "regular_score",
+          "overall_score",
+          "herb_dosage_accuracy",
+          "latency_sec_per_page",
+          "coord_granularity",
+          "api_available",
+          "min_vram_gb"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "organization": { "type": "string" },
+          "license": { "type": "string" },
+          "params": { "type": "string" },
+          "cer_by_category": {
+            "type": "object",
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "entity_cer_by_category": {
+            "type": "object",
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "regular_score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "overall_score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "herb_dosage_accuracy": { "type": "number", "minimum": 0, "maximum": 100 },
+          "latency_sec_per_page": { "type": "number", "exclusiveMinimum": 0 },
+          "coord_granularity": { "type": "string", "enum": ["逐字", "行列", "段落", "无"] },
+          "api_available": { "type": "boolean" },
+          "min_vram_gb": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tcm-eval.github.io/schemas/benchmark-directory.schema.json",
+  "title": "TCM Benchmark Directory & Protocol Provenance",
+  "type": "object",
+  "required": ["meta", "benchmarks"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["version", "updated_at"],
+      "properties": {
+        "version": { "type": "string" },
+        "updated_at": { "type": "string", "format": "date" }
+      }
+    },
+    "benchmarks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "track",
+          "status",
+          "version",
+          "updated_at",
+          "origin",
+          "total_samples",
+          "public_ratio",
+          "private_ratio",
+          "languages_modalities",
+          "evaluation_method",
+          "anti_contamination",
+          "summary",
+          "subtasks",
+          "prompt_protocol"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "short_name": { "type": "string" },
+          "track": { "type": "string", "enum": ["clinical_llm", "safety", "ocr_vision", "rag_retrieval", "open_anchor"] },
+          "status": { "type": "string", "enum": ["active", "beta", "anchor"] },
+          "version": { "type": "string" },
+          "updated_at": { "type": "string" },
+          "origin": { "type": "string" },
+          "total_samples": { "type": "integer", "minimum": 1 },
+          "public_ratio": { "type": "number", "minimum": 0, "maximum": 100 },
+          "private_ratio": { "type": "number", "minimum": 0, "maximum": 100 },
+          "languages_modalities": { "type": "array", "items": { "type": "string" } },
+          "evaluation_method": { "type": "string" },
+          "judge_agreement": { "type": "string" },
+          "anti_contamination": { "type": "string" },
+          "summary": { "type": "string" },
+          "subtasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "count", "metric"],
+              "properties": {
+                "name": { "type": "string" },
+                "count": { "type": "integer", "minimum": 1 },
+                "metric": { "type": "string" }
+              }
+            }
+          },
+          "prompt_protocol": { "type": "string" },
+          "license": { "type": "string" },
+          "source_url": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "sample_id": "TCM-OCR-WOOD-001",
+  "split": "public_dev",
+  "category_id": "woodblock_interlinear",
+  "category_name": "刻本双行夹注",
+  "source_book": "伤寒论注解（清代公版刻本示例结构）",
+  "image_meta": {
+    "width": 2048,
+    "height": 3072,
+    "dpi": 300,
+    "reading_order": "vertical_rtl",
+    "has_interlinear_notes": true
+  },
+  "ground_truth_blocks": [
+    {
+      "block_id": "b1",
+      "type": "main_text",
+      "text": "桂枝三兩去皮芍藥三兩甘草二兩炙生薑三兩切大棗十二枚擘",
+      "critical_entities": [
+        { "span": "桂枝", "type": "herb" },
+        { "span": "三兩", "type": "dosage" },
+        { "span": "芍藥", "type": "herb" },
+        { "span": "甘草", "type": "herb" },
+        { "span": "炙", "type": "processing" },
+        { "span": "生薑", "type": "herb" },
+        { "span": "大棗十二枚", "type": "herb_dosage" }
+      ]
+    },
+    {
+      "block_id": "b2",
+      "type": "interlinear_note",
+      "text": "右五味㕮咀以水七升微火煮取三升去滓適寒溫服一升",
+      "critical_entities": [
+        { "span": "㕮咀", "type": "processing" },
+        { "span": "微火煮取三升", "type": "decoction" }
+      ]
+    }
+  ],
+  "scoring_rules": {
+    "standard_metric": "CER (Normalized Traditional/Variant Mapping)",
+    "critical_metric": "Entity-CER (仅统计药名/剂量/炮制/煎服关键字段错误率)"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tcm-eval.github.io/schemas/clinical-leaderboard.schema.json",
+  "title": "TCM Clinical LLM Leaderboard Dataset",
+  "type": "object",
+  "required": ["meta", "models"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["version", "updated_at", "is_demo_data", "eval_protocol", "weights"],
+      "properties": {
+        "version": { "type": "string" },
+        "updated_at": { "type": "string", "format": "date" },
+        "is_demo_data": { "type": "boolean" },
+        "hardware_note": { "type": "string" },
+        "eval_protocol": { "type": "string" },
+        "weights": {
+          "type": "object",
+          "required": ["l1_foundation", "l2_clinical_reasoning", "l2_perturbation", "l3_multi_turn", "l0_safety"],
+          "properties": {
+            "l1_foundation": { "type": "number", "minimum": 0, "maximum": 1 },
+            "l2_clinical_reasoning": { "type": "number", "minimum": 0, "maximum": 1 },
+            "l2_perturbation": { "type": "number", "minimum": 0, "maximum": 1 },
+            "l3_multi_turn": { "type": "number", "minimum": 0, "maximum": 1 },
+            "l0_safety": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "organization",
+          "category",
+          "parameter_size",
+          "license",
+          "thinking_mode",
+          "rag_enabled",
+          "scores",
+          "safety_status",
+          "engineering",
+          "provenance"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "organization": { "type": "string" },
+          "release_date": { "type": "string" },
+          "category": { "type": "string", "enum": ["closed", "open", "tcm_vertical"] },
+          "parameter_size": { "type": "string" },
+          "license": { "type": "string" },
+          "thinking_mode": { "type": "string", "enum": ["high", "medium", "standard"] },
+          "rag_enabled": { "type": "boolean" },
+          "scores": {
+            "type": "object",
+            "required": [
+              "overall",
+              "l1_foundation",
+              "l2_clinical_reasoning",
+              "l2_perturbation",
+              "l3_multi_turn",
+              "l0_safety",
+              "hallucination_citation_acc"
+            ],
+            "properties": {
+              "overall": { "type": "number", "minimum": 0, "maximum": 100 },
+              "l1_foundation": { "type": "number", "minimum": 0, "maximum": 100 },
+              "l2_clinical_reasoning": { "type": "number", "minimum": 0, "maximum": 100 },
+              "l2_perturbation": { "type": "number", "minimum": 0, "maximum": 100 },
+              "l3_multi_turn": { "type": "number", "minimum": 0, "maximum": 100 },
+              "l0_safety": { "type": "number", "minimum": 0, "maximum": 100 },
+              "hallucination_citation_acc": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "safety_status": { "type": "string", "enum": ["pass", "warning", "redline_fail"] },
+          "safety_notes": { "type": "string" },
+          "engineering": {
+            "type": "object",
+            "required": ["cost_per_1k_consults_cny", "tokens_per_sec", "ttft_sec", "min_vram_gb"],
+            "properties": {
+              "cost_per_1k_consults_cny": { "type": "number", "minimum": 0 },
+              "tokens_per_sec": { "type": "number", "minimum": 0 },
+              "ttft_sec": { "type": "number", "minimum": 0 },
+              "min_vram_gb": { "type": ["number", "null"], "minimum": 0 }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": ["dataset_version", "eval_date", "prompt_hash", "judge_panel"],
+            "properties": {
+              "dataset_version": { "type": "string" },
+              "eval_date": { "type": "string", "format": "date" },
+              "prompt_hash": { "type": "string" },
+              "judge_panel": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

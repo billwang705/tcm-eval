@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="xuan"] {
+  /* TCM Exemption: warm antique Xuan paper palette with restrained ink hierarchy */
+  --bg-page: #f5efe3;
+  --bg-surface: #fdfaf3;
+  --bg-surface-alt: #f2ead9;
+  --bg-elevated: #f8f3e8;
+  --border-subtle: rgba(124, 99, 66, 0.14);
+  --border-strong: rgba(124, 99, 66, 0.28);
+  --text-primary: #221c15;
+  --text-secondary: #594d3f;
+  --text-muted: #847664;
+  --accent-primary: #2a634b;
+  --accent-primary-soft: rgba(42, 99, 75, 0.1);
+  --accent-seal: #b03626;
+  --accent-seal-soft: rgba(176, 54, 38, 0.09);
+  --accent-amber: #a86b18;
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-body: "Inter", "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --card-shadow: 0 1px 2px rgba(59, 43, 24, 0.04), 0 6px 20px -12px rgba(59, 43, 24, 0.08);
+  --heatmap-canvas: #f4ead6;
+  --heatmap-header: #efe2c8;
+  --heatmap-border: #d8c7a7;
+}
+
+[data-theme="modern"] {
+  /* Strict de-ai-ui pure neutral mist-white ladder + single accent discipline */
+  --bg-page: #f5f5f7;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f0f1f4;
+  --bg-elevated: #f7f7f9;
+  --border-subtle: rgba(15, 23, 42, 0.07);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #8b929e;
+  --accent-primary: #2563eb;
+  --accent-primary-soft: rgba(37, 99, 235, 0.08);
+  --accent-seal: #c93b2b;
+  --accent-seal-soft: rgba(201, 59, 43, 0.08);
+  --accent-amber: #b45309;
+  --font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
+  --heatmap-canvas: #ffffff;
+  --heatmap-header: #f4f5f7;
+  --heatmap-border: rgba(15, 23, 42, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+}
+
+[data-theme="xuan"] body {
+  background-image:
+    radial-gradient(rgba(148, 120, 82, 0.055) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 252, 245, 0.45) 0%, rgba(245, 239, 227, 0.92) 100%);
+  background-size: 24px 24px, 100% 100%;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* L1 primary card: crisp hairline + tonal separation (no heavy stroke cages) */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+}
+
+/* L2 nested inset panel: relies purely on background lightness contrast (zero border clutter) */
+.surface-inset {
+  background-color: var(--bg-surface-alt);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+}
+
+/* Strict lining tabular numerals for all KPIs, tables, percentages, and currency */
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.currency-prefix {
+  opacity: 0.48;
+  margin-right: 1px;
+  font-weight: 500;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
