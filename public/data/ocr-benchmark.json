@@ -1,12 +1,15 @@
 {
   "meta": {
     "title": "开源本地OCR模型中医古籍与临床文书分型识别错误率热力图",
-    "pareto_title": "本地OCR模型中医古籍与处方识别能力测评（各类版面）",
+    "pareto_title": "本地OCR模型中医古籍与处方识别能力效能分析（各类版面）",
     "version": "v0.1.0-demo",
-    "updated_at": "2026.12.09",
+    "updated_at": "2026-12-09",
     "is_demo_data": true,
-    "hardware_footnote": "* 单页耗时为本机实测墙钟时间：NVIDIA RTX 4000 SFF Ada (20 GB) 单卡、独占运行、无并发；含该页图像前处理与后处理，不含模型加载；同一显卡上页间仍有 ±5% 波动，跨机型不可直接比较。",
-    "sample_summary": "覆盖 9 类中医药典型版面共 180 页（常规中医古籍 5 类 100 页 + 临床极难与非常规版面 4 类 80 页），额外标注 1,420 处药名/炮制/剂量实体用于计算致命错误率。"
+    "data_status": "demo",
+    "aggregation_formula": "category_macro_mean",
+    "aggregation_note": "汇总得分采用分型等权宏平均（100 - 纳入版面错误率算术均值），避免单一多页刻本分型掩盖临床处方分型短板；区别于按页加权平均（按 sample_pages 加权）与按字符/实体总数微平均（总错字数 ÷ 总字数）。",
+    "hardware_footnote": "* 拟定硬件测试口径：NVIDIA RTX 4000 SFF Ada (20 GB) 单卡、独占运行、无并发，计入单页图像前后处理、不含模型加载（跨机型不可直接比较）。当前展示数值均为平台预览版模拟数据，不代表相关模型真实实测表现。",
+    "sample_summary": "规划覆盖 9 类中医药典型版面共 180 页（常规中医古籍 5 类 100 页 + 临床非常规版面 4 类 80 页），另规划标注 1,420 处药名/炮制/剂量关键实体；当前热力图成绩为模拟演示数据。"
   },
   "categories": [
     {
@@ -62,7 +65,7 @@
       "id": "stamped_clinic_rx",
       "name": "门诊拍照处方笺",
       "group": "irregular",
-      "description": "纸质印刷/手填中药处方笺手机实拍（含歪斜、折痕、红章遮挡药量）",
+      "description": "纸质印刷/手填中药处方笺手机拍摄样张（含歪斜、折痕、印章遮挡药量）",
       "sample_pages": 20
     },
     {
@@ -78,6 +81,9 @@
       "id": "paddleocr-vl-1.8",
       "name": "PaddleOCR-VL-1.8",
       "organization": "Baidu Paddle",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "0.9B",
       "cer_by_category": {
@@ -114,6 +120,9 @@
       "id": "hunyuanocr-1.5",
       "name": "HunyuanOCR-1.5",
       "organization": "Tencent Hunyuan",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Open",
       "params": "1.2B",
       "cer_by_category": {
@@ -150,6 +159,9 @@
       "id": "ovisocr3",
       "name": "OvisOCR3",
       "organization": "AIDC-AI",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "3B",
       "cer_by_category": {
@@ -186,6 +198,9 @@
       "id": "xiaomi-ocr-0",
       "name": "Xiaomi-OCR-0",
       "organization": "Xiaomi AI",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "2B",
       "cer_by_category": {
@@ -222,6 +237,9 @@
       "id": "paddleocr-vl-1.6",
       "name": "PaddleOCR-VL-1.6",
       "organization": "Baidu Paddle",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "0.9B",
       "cer_by_category": {
@@ -258,6 +276,9 @@
       "id": "pp-ocrv6-corr",
       "name": "PP-OCRv6_corr",
       "organization": "Baidu Paddle",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "0.15B",
       "cer_by_category": {
@@ -294,6 +315,9 @@
       "id": "glm-ocr",
       "name": "GLM-OCR",
       "organization": "Zhipu AI",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "MIT",
       "params": "0.9B",
       "cer_by_category": {
@@ -330,6 +354,9 @@
       "id": "minicpm-ocr",
       "name": "MiniCPM-OCR",
       "organization": "OpenBMB",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "2.4B",
       "cer_by_category": {
@@ -366,6 +393,9 @@
       "id": "pp-ocrv6",
       "name": "PP-OCRv6",
       "organization": "Baidu Paddle",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "0.12B",
       "cer_by_category": {
@@ -402,6 +432,9 @@
       "id": "mineru-4.0",
       "name": "MinerU 4.0",
       "organization": "OpenDataLab",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "AGPL-3.0",
       "params": "1.8B",
       "cer_by_category": {
@@ -438,6 +471,9 @@
       "id": "dots-mocr",
       "name": "Dots.mocr",
       "organization": "RedNote HiLab",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "MIT",
       "params": "3B",
       "cer_by_category": {
@@ -474,6 +510,9 @@
       "id": "unlimited-ocr-2",
       "name": "Unlimited-OCR-2",
       "organization": "Open Community",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
+      "deployment_mode": "local",
       "license": "Apache-2.0",
       "params": "4B",
       "cer_by_category": {

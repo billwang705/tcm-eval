@@ -10,7 +10,9 @@
       "required": ["version", "updated_at"],
       "properties": {
         "version": { "type": "string" },
-        "updated_at": { "type": "string", "format": "date" }
+        "updated_at": { "type": "string", "format": "date" },
+        "data_status": { "type": "string", "enum": ["planned_preview", "active_release", "mixed"] },
+        "scope_note": { "type": "string" }
       }
     },
     "benchmarks": {
@@ -47,11 +49,23 @@
           "updated_at": { "type": "string" },
           "origin": { "type": "string" },
           "total_samples": { "type": "integer", "minimum": 1 },
+          "sample_unit": { "type": "string" },
+          "secondary_scale": { "type": "string" },
+          "scale_nature": {
+            "type": "string",
+            "enum": ["planned_catalog", "measured_active", "external_anchor", "standard_mapping"]
+          },
+          "evaluated_samples": { "type": ["integer", "null"], "minimum": 0 },
+          "evaluated_note": { "type": "string" },
+          "split_applicable": { "type": "boolean" },
           "public_ratio": { "type": "number", "minimum": 0, "maximum": 100 },
           "private_ratio": { "type": "number", "minimum": 0, "maximum": 100 },
+          "scoring_weight_note": { "type": "string" },
+          "contamination_risk": { "type": "string" },
           "languages_modalities": { "type": "array", "items": { "type": "string" } },
           "evaluation_method": { "type": "string" },
           "judge_agreement": { "type": "string" },
+          "measured_agreement": { "type": ["string", "null"] },
           "anti_contamination": { "type": "string" },
           "summary": { "type": "string" },
           "subtasks": {
@@ -61,14 +75,17 @@
               "required": ["name", "count", "metric"],
               "properties": {
                 "name": { "type": "string" },
-                "count": { "type": "integer", "minimum": 1 },
+                "count": { "type": ["integer", "null"], "minimum": 0 },
+                "count_note": { "type": "string" },
                 "metric": { "type": "string" }
               }
             }
           },
           "prompt_protocol": { "type": "string" },
           "license": { "type": "string" },
-          "source_url": { "type": "string" }
+          "source_url": { "type": ["string", "null"] },
+          "source_label": { "type": "string" },
+          "source_verified": { "type": "boolean" }
         }
       }
     }

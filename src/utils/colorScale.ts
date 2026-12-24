@@ -3,10 +3,15 @@
  * classic parchment/antique-paper benchmark visualizations.
  */
 
-interface RGB {
+export interface RGB {
   r: number;
   g: number;
   b: number;
+}
+
+export interface ErrorColorStop {
+  at: number;
+  rgb: RGB;
 }
 
 function lerp(a: number, b: number, t: number): number {
@@ -22,13 +27,13 @@ function lerpColor(c1: RGB, c2: RGB, t: number): RGB {
   };
 }
 
-function toCss(c: RGB): string {
+export function toCssRgb(c: RGB): string {
   return `rgb(${c.r}, ${c.g}, ${c.b})`;
 }
 
-// Color stops closely matching the user's reference OCR heatmap:
-// Low error: vibrant herbal green -> soft olive -> amber ochre -> burnt orange -> deep crimson
-const STOPS_ERROR: { at: number; rgb: RGB; lightText?: boolean }[] = [
+// Continuous error-rate stops covering the entire 0%–100% range without gaps:
+// Low error: herbal green -> soft olive -> amber ochre -> burnt orange -> deep crimson
+export const ERROR_RATE_STOPS: ErrorColorStop[] = [
   { at: 0, rgb: { r: 95, g: 184, b: 86 } },     // #5fb856 (0%)
   { at: 5, rgb: { r: 126, g: 192, b: 82 } },    // #7ec052 (5%)
   { at: 12, rgb: { r: 185, g: 184, b: 84 } },   // #b9b854 (12%)
@@ -38,17 +43,31 @@ const STOPS_ERROR: { at: number; rgb: RGB; lightText?: boolean }[] = [
   { at: 100, rgb: { r: 130, g: 24, b: 22 } },   // #821816 (100%)
 ];
 
+/**
+ * Generates an evenly-spaced tick-aligned continuous CSS gradient across all
+ * ERROR_RATE_STOPS so every threshold tick (0%, 5%, 12%, 22%, 38%, 60%, 100%)
+ * aligns 1-to-1 with its color position on the legend bar.
+ */
+export function getErrorRateLegendGradient(): string {
+  const lastIdx = ERROR_RATE_STOPS.length - 1;
+  const stops = ERROR_RATE_STOPS.map((stop, idx) => {
+    const pct = ((idx / lastIdx) * 100).toFixed(2);
+    return `${toCssRgb(stop.rgb)} ${pct}%`;
+  });
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
+
 export function getErrorRateStyle(errorRate: number): { backgroundColor: string; color: string } {
   const v = Math.max(0, Math.min(100, errorRate));
-  for (let i = 0; i < STOPS_ERROR.length - 1; i++) {
-    const curr = STOPS_ERROR[i];
-    const next = STOPS_ERROR[i + 1];
+  for (let i = 0; i < ERROR_RATE_STOPS.length - 1; i++) {
+    const curr = ERROR_RATE_STOPS[i];
+    const next = ERROR_RATE_STOPS[i + 1];
     if (v >= curr.at && v <= next.at) {
       const t = (v - curr.at) / (next.at - curr.at);
       const rgb = lerpColor(curr.rgb, next.rgb, t);
       const useLightText = v >= 34;
       return {
-        backgroundColor: toCss(rgb),
+        backgroundColor: toCssRgb(rgb),
         color: useLightText ? '#fffdf8' : '#1f2318',
       };
     }
@@ -57,13 +76,13 @@ export function getErrorRateStyle(errorRate: number): { backgroundColor: string;
 }
 
 export function getScoreStyle(score: number): { backgroundColor: string; color: string } {
-  // Higher is better: map 100 -> 0 error, 50 -> 60 error
+  // Higher is better: map 100 -> 0 pseudo-error (green), 50 -> 72.5 pseudo-error (deep red)
   const pseudoError = Math.max(0, Math.min(100, (100 - score) * 1.45));
   return getErrorRateStyle(pseudoError);
 }
 
 export function getLatencyStyle(sec: number): { backgroundColor: string; color: string } {
-  // Log-like visual mapping: 0.6s -> green, 5s -> olive green, 15s -> ochre, 35s+ -> burnt orange/red
+  // Faster is better: 0.5s -> green, 5s -> olive, 15s -> ochre, 35s+ -> burnt orange/red
   const normalized = Math.max(0, Math.min(100, (Math.log10(Math.max(0.5, sec) / 0.5) / Math.log10(120)) * 55));
   return getErrorRateStyle(normalized);
 }

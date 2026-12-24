@@ -14,6 +14,12 @@
         "version": { "type": "string" },
         "updated_at": { "type": "string" },
         "is_demo_data": { "type": "boolean" },
+        "data_status": { "type": "string", "enum": ["demo", "measured", "mixed"] },
+        "aggregation_formula": {
+          "type": "string",
+          "enum": ["category_macro_mean", "page_weighted_mean", "char_micro_mean"]
+        },
+        "aggregation_note": { "type": "string" },
         "hardware_footnote": { "type": "string" },
         "sample_summary": { "type": "string" }
       }
@@ -56,23 +62,55 @@
           "id": { "type": "string" },
           "name": { "type": "string" },
           "organization": { "type": "string" },
+          "source_type": {
+            "type": "string",
+            "enum": ["demo", "measured", "third_party", "vendor", "paper"]
+          },
+          "score_basis": {
+            "type": "string",
+            "enum": ["raw_weighted", "demo_preset", "displayed_subscores", "external_reported"]
+          },
+          "external_source_note": { "type": "string" },
+          "deployment_mode": { "type": "string", "enum": ["api_only", "local", "hybrid"] },
           "license": { "type": "string" },
           "params": { "type": "string" },
           "cer_by_category": {
             "type": "object",
+            "minProperties": 1,
             "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
           },
           "entity_cer_by_category": {
             "type": "object",
+            "minProperties": 1,
             "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "raw_cer_by_category": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "raw_entity_cer_by_category": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "total_chars_by_category": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "integer", "minimum": 1 }
+          },
+          "total_entities_by_category": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "integer", "minimum": 1 }
           },
           "regular_score": { "type": "number", "minimum": 0, "maximum": 100 },
           "overall_score": { "type": "number", "minimum": 0, "maximum": 100 },
           "herb_dosage_accuracy": { "type": "number", "minimum": 0, "maximum": 100 },
-          "latency_sec_per_page": { "type": "number", "exclusiveMinimum": 0 },
+          "latency_sec_per_page": { "type": ["number", "null"], "exclusiveMinimum": 0 },
           "coord_granularity": { "type": "string", "enum": ["逐字", "行列", "段落", "无"] },
           "api_available": { "type": "boolean" },
-          "min_vram_gb": { "type": "number", "minimum": 0 }
+          "min_vram_gb": { "type": ["number", "null"], "minimum": 0 }
         }
       }
     }

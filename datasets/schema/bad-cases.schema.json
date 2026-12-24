@@ -11,7 +11,8 @@
       "properties": {
         "version": { "type": "string" },
         "updated_at": { "type": "string", "format": "date" },
-        "is_demo_data": { "type": "boolean" }
+        "is_demo_data": { "type": "boolean" },
+        "data_status": { "type": "string", "enum": ["demo", "measured", "mixed"] }
       }
     },
     "clinical_cases": {
@@ -22,6 +23,7 @@
         "properties": {
           "id": { "type": "string" },
           "title": { "type": "string" },
+          "source_type": { "type": "string", "enum": ["demo", "measured", "third_party", "vendor", "paper"] },
           "domain_tag": { "type": "string" },
           "difficulty": { "type": "string" },
           "has_perturbation": { "type": "boolean" },
@@ -76,6 +78,7 @@
         "properties": {
           "id": { "type": "string" },
           "title": { "type": "string" },
+          "source_type": { "type": "string", "enum": ["demo", "measured", "third_party", "vendor", "paper"] },
           "layout_type": { "type": "string" },
           "source_era": { "type": "string" },
           "difficulty": { "type": "string" },

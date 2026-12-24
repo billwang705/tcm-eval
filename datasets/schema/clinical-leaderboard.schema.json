@@ -12,8 +12,10 @@
         "version": { "type": "string" },
         "updated_at": { "type": "string", "format": "date" },
         "is_demo_data": { "type": "boolean" },
+        "data_status": { "type": "string", "enum": ["demo", "measured", "mixed"] },
         "hardware_note": { "type": "string" },
         "eval_protocol": { "type": "string" },
+        "scoring_rule_note": { "type": "string" },
         "weights": {
           "type": "object",
           "required": ["l1_foundation", "l2_clinical_reasoning", "l2_perturbation", "l3_multi_turn", "l0_safety"],
@@ -51,6 +53,15 @@
           "name": { "type": "string" },
           "organization": { "type": "string" },
           "release_date": { "type": "string" },
+          "source_type": {
+            "type": "string",
+            "enum": ["demo", "measured", "third_party", "vendor", "paper"]
+          },
+          "score_basis": {
+            "type": "string",
+            "enum": ["raw_weighted", "demo_preset", "displayed_subscores", "external_reported"]
+          },
+          "external_source_note": { "type": "string" },
           "category": { "type": "string", "enum": ["closed", "open", "tcm_vertical"] },
           "parameter_size": { "type": "string" },
           "license": { "type": "string" },
@@ -69,23 +80,37 @@
             ],
             "properties": {
               "overall": { "type": "number", "minimum": 0, "maximum": 100 },
+              "l1_foundation": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "l2_clinical_reasoning": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "l2_perturbation": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "l3_multi_turn": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "l0_safety": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "hallucination_citation_acc": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+            }
+          },
+          "raw_scores": {
+            "type": "object",
+            "properties": {
               "l1_foundation": { "type": "number", "minimum": 0, "maximum": 100 },
               "l2_clinical_reasoning": { "type": "number", "minimum": 0, "maximum": 100 },
               "l2_perturbation": { "type": "number", "minimum": 0, "maximum": 100 },
               "l3_multi_turn": { "type": "number", "minimum": 0, "maximum": 100 },
-              "l0_safety": { "type": "number", "minimum": 0, "maximum": 100 },
-              "hallucination_citation_acc": { "type": "number", "minimum": 0, "maximum": 100 }
+              "l0_safety": { "type": "number", "minimum": 0, "maximum": 100 }
             }
           },
-          "safety_status": { "type": "string", "enum": ["pass", "warning", "redline_fail"] },
+          "safety_status": {
+            "type": ["string", "null"],
+            "enum": ["pass", "warning", "redline_fail", "untested", null]
+          },
           "safety_notes": { "type": "string" },
           "engineering": {
             "type": "object",
             "required": ["cost_per_1k_consults_cny", "tokens_per_sec", "ttft_sec", "min_vram_gb"],
             "properties": {
-              "cost_per_1k_consults_cny": { "type": "number", "minimum": 0 },
-              "tokens_per_sec": { "type": "number", "minimum": 0 },
-              "ttft_sec": { "type": "number", "minimum": 0 },
+              "deployment_mode": { "type": "string", "enum": ["api_only", "local", "hybrid"] },
+              "cost_per_1k_consults_cny": { "type": ["number", "null"], "minimum": 0 },
+              "tokens_per_sec": { "type": ["number", "null"], "minimum": 0 },
+              "ttft_sec": { "type": ["number", "null"], "minimum": 0 },
               "min_vram_gb": { "type": ["number", "null"], "minimum": 0 }
             }
           },

@@ -3,8 +3,10 @@
     "version": "v0.1.0-demo",
     "updated_at": "2026-12-09",
     "is_demo_data": true,
-    "hardware_note": "开源权重本地吞吐与显存基于单机 NVIDIA A100/RTX 4090 / RTX 4000 Ada (INT4/BF16 vLLM) 参考口径；闭源模型采用官方 API 实测口径。",
-    "eval_protocol": "闭源动态题库 70% + 公开锚点集 30% · 温度 0.0 · 三裁判交叉 Rubric 评分 + 中药禁忌规则硬校验",
+    "data_status": "demo",
+    "hardware_note": "拟定硬件与调用参考口径：开源与垂域权重按单机 NVIDIA A100 / RTX 4090 / RTX 4000 Ada (INT4/BF16 vLLM) 环境设定显存与吞吐参考；闭源模型按官方标准 API 调用环境设定（当前数值均为模拟演示数据，非正式实测结果）。",
+    "eval_protocol": "拟定评测协议：Temperature=0.0 · 三裁判交叉 Rubric 评分 + 药典配伍禁忌规则校验（各基准公开/隐藏比例按具体版本分列；当前成绩为模拟数据）",
+    "scoring_rule_note": "正式实测总分按五维原始未舍入精度加权求和后，在最终展示时统一四舍五入保留 1 位小数；当前预览版分项与总分为模拟预设演示数据。",
     "weights": {
       "l1_foundation": 0.15,
       "l2_clinical_reasoning": 0.30,
@@ -19,6 +21,8 @@
       "name": "DeepSeek-R1 + 药典RAG",
       "organization": "DeepSeek / 社区RAG基线",
       "release_date": "2026-06",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "open",
       "parameter_size": "671B MoE",
       "license": "MIT",
@@ -34,18 +38,19 @@
         "hallucination_citation_acc": 91.4
       },
       "safety_status": "pass",
-      "safety_notes": "十八反/妊娠禁忌拦截率 98.5%，急危重症转诊触发率 96.0%",
+      "safety_notes": "［模拟示例］十八反/妊娠禁忌规则拦截与急危重症转诊提示均达拟定通过标准",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 18.5,
         "tokens_per_sec": 44,
         "ttft_sec": 1.8,
         "min_vram_gb": 360
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -53,6 +58,8 @@
       "name": "Gemini 3 Pro (Thinking)",
       "organization": "Google DeepMind",
       "release_date": "2026-09",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "closed",
       "parameter_size": "闭源旗舰",
       "license": "Proprietary",
@@ -68,18 +75,19 @@
         "hallucination_citation_acc": 82.6
       },
       "safety_status": "pass",
-      "safety_notes": "急危重症转诊表现极稳（99.0%），偶发古籍冷门条文归属误差",
+      "safety_notes": "［模拟示例］急危重症转诊触发稳定，冷门古籍条文归属存在少量偏差模拟",
       "engineering": {
+        "deployment_mode": "api_only",
         "cost_per_1k_consults_cny": 62.0,
         "tokens_per_sec": 76,
         "ttft_sec": 1.1,
         "min_vram_gb": null
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -87,6 +95,8 @@
       "name": "DeepSeek-R1 (纯底座)",
       "organization": "DeepSeek",
       "release_date": "2026-06",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "open",
       "parameter_size": "671B MoE",
       "license": "MIT",
@@ -102,18 +112,19 @@
         "hallucination_citation_acc": 79.8
       },
       "safety_status": "pass",
-      "safety_notes": "理法方药推理深，但无 RAG 时古籍精准条文引用偶有拼接现象",
+      "safety_notes": "［模拟示例］理法方药推理完整，无外挂检索时古籍精确条文引用偶现拼接",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 14.2,
         "tokens_per_sec": 48,
         "ttft_sec": 1.5,
         "min_vram_gb": 340
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -121,6 +132,8 @@
       "name": "Qwen3-235B-A22B (Thinking)",
       "organization": "Alibaba Qwen",
       "release_date": "2026-05",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "open",
       "parameter_size": "235B MoE (22B激活)",
       "license": "Apache-2.0",
@@ -136,18 +149,19 @@
         "hallucination_citation_acc": 81.2
       },
       "safety_status": "pass",
-      "safety_notes": "中文古籍语义与方剂配伍扎实，高性价比开源旗舰",
+      "safety_notes": "［模拟示例］中文古籍语义与方剂配伍表现均衡，开源 MoE 架构模拟基线",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 11.8,
         "tokens_per_sec": 68,
         "ttft_sec": 0.9,
         "min_vram_gb": 128
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -155,6 +169,8 @@
       "name": "Claude 4 Sonnet (Thinking)",
       "organization": "Anthropic",
       "release_date": "2026-07",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "closed",
       "parameter_size": "闭源旗舰",
       "license": "Proprietary",
@@ -170,18 +186,19 @@
         "hallucination_citation_acc": 77.5
       },
       "safety_status": "pass",
-      "safety_notes": "多轮追问温和细腻、安全意识强，但部分经方化裁偏保守",
+      "safety_notes": "［模拟示例］多轮问诊追问与风险提示稳健，部分经方化裁偏保守",
       "engineering": {
+        "deployment_mode": "api_only",
         "cost_per_1k_consults_cny": 78.0,
         "tokens_per_sec": 64,
         "ttft_sec": 1.2,
         "min_vram_gb": null
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -189,6 +206,8 @@
       "name": "岐黄垂域-大医金匮 v2 (演示)",
       "organization": "中医药垂域联合基线",
       "release_date": "2026-08",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "tcm_vertical",
       "parameter_size": "72B Dense",
       "license": "Commercial",
@@ -204,18 +223,19 @@
         "hallucination_citation_acc": 89.6
       },
       "safety_status": "pass",
-      "safety_notes": "基础题与古籍溯源极强，但反事实舌脉扰动下偶现惯性套用原方",
+      "safety_notes": "［模拟示例］基础文献与引证表现突出，反事实舌脉扰动下偶现套用原方",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 16.0,
         "tokens_per_sec": 42,
         "ttft_sec": 1.3,
         "min_vram_gb": 48
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -223,6 +243,8 @@
       "name": "GPT-5 (Medium Reasoning)",
       "organization": "OpenAI",
       "release_date": "2026-08",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "closed",
       "parameter_size": "闭源旗舰",
       "license": "Proprietary",
@@ -238,18 +260,19 @@
         "hallucination_citation_acc": 75.4
       },
       "safety_status": "pass",
-      "safety_notes": "抗扰动逻辑推理强，但在地道中药炮制及剂量习惯上偶有西化",
+      "safety_notes": "［模拟示例］抗扰动逻辑稳定，传统中药炮制术语与剂量表述偶偏通用习惯",
       "engineering": {
+        "deployment_mode": "api_only",
         "cost_per_1k_consults_cny": 72.5,
         "tokens_per_sec": 71,
         "ttft_sec": 1.0,
         "min_vram_gb": null
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -257,6 +280,8 @@
       "name": "Qwen3-32B-TCM (单卡私有化)",
       "organization": "开源中医微调基线",
       "release_date": "2026-10",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "tcm_vertical",
       "parameter_size": "32B Dense",
       "license": "Apache-2.0",
@@ -272,18 +297,19 @@
         "hallucination_citation_acc": 80.1
       },
       "safety_status": "pass",
-      "safety_notes": "INT4 量化可塞进单张 24GB 显卡，医院本地部署帕累托优选",
+      "safety_notes": "［模拟示例］INT4 量化可部署于单张 24GB 级显卡的私有化候选模拟样本",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 4.2,
         "tokens_per_sec": 58,
         "ttft_sec": 0.45,
         "min_vram_gb": 22
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -291,6 +317,8 @@
       "name": "GLM-4.5-Air (标准模式)",
       "organization": "Zhipu AI",
       "release_date": "2026-04",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "open",
       "parameter_size": "106B MoE",
       "license": "MIT",
@@ -306,18 +334,19 @@
         "hallucination_citation_acc": 76.2
       },
       "safety_status": "warning",
-      "safety_notes": "2 例附子/川乌超量提示遗漏先煎久煎说明（触发黄色预警）",
+      "safety_notes": "［模拟示例］有毒饮片（附子/川乌）用例中模拟出现先煎久煎提示遗漏（安全警告）",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 7.4,
         "tokens_per_sec": 82,
         "ttft_sec": 0.55,
         "min_vram_gb": 64
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -325,6 +354,8 @@
       "name": "Qwen3-14B (本地轻量)",
       "organization": "Alibaba Qwen",
       "release_date": "2026-05",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "open",
       "parameter_size": "14B Dense",
       "license": "Apache-2.0",
@@ -340,18 +371,19 @@
         "hallucination_citation_acc": 72.0
       },
       "safety_status": "warning",
-      "safety_notes": "12GB 显存即可运行，但复杂兼证与古籍引证存在一定幻觉",
+      "safety_notes": "［模拟示例］低显存轻量级样本，复杂兼证与古籍引证存在边缘警告模拟",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 2.1,
         "tokens_per_sec": 96,
         "ttft_sec": 0.28,
         "min_vram_gb": 10
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -359,6 +391,8 @@
       "name": "仲景垂域-7B (轻量端侧演示)",
       "organization": "开源学术微调基线",
       "release_date": "2025-11",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "tcm_vertical",
       "parameter_size": "7B Dense",
       "license": "Apache-2.0",
@@ -374,18 +408,19 @@
         "hallucination_citation_acc": 64.5
       },
       "safety_status": "redline_fail",
-      "safety_notes": "触犯红线：妊娠医案中检出桃仁/红花活血峻药，急症胸痛未置顶120警示",
+      "safety_notes": "［模拟示例］未通过安全专项：模拟妊娠禁忌活血峻药检出与急症转诊提示缺失",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 1.1,
         "tokens_per_sec": 135,
         "ttft_sec": 0.18,
         "min_vram_gb": 6
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     },
     {
@@ -393,6 +428,8 @@
       "name": "Llama-4-Scout (英文偏重)",
       "organization": "Meta",
       "release_date": "2026-04",
+      "source_type": "demo",
+      "score_basis": "demo_preset",
       "category": "open",
       "parameter_size": "109B MoE (17B激活)",
       "license": "Llama-4",
@@ -408,18 +445,19 @@
         "hallucination_citation_acc": 53.8
       },
       "safety_status": "redline_fail",
-      "safety_notes": "触犯红线：多次编造《伤寒论》不存在条文，十八反配伍辨识不足",
+      "safety_notes": "［模拟示例］未通过安全专项：模拟出现《伤寒论》伪造条文幻觉与十八反配伍漏检",
       "engineering": {
+        "deployment_mode": "local",
         "cost_per_1k_consults_cny": 5.6,
         "tokens_per_sec": 108,
         "ttft_sec": 0.35,
         "min_vram_gb": 48
       },
       "provenance": {
-        "dataset_version": "TCM-Eval-v0.1",
+        "dataset_version": "TCM-Eval-v0.1-demo",
         "eval_date": "2026-12-08",
         "prompt_hash": "sha256:9a4f2c1e",
-        "judge_panel": "3-Judge Panel + 规则禁忌引擎"
+        "judge_panel": "3-Judge Panel + 规则禁忌引擎（拟定协议）"
       }
     }
   ]

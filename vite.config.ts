@@ -2,9 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-// Supports both root domain (username.github.io) and repository subpath (username.github.io/repo)
+// GitHub Pages subpath (/tcm-eval/) for consistent build, vite preview, and production routing
 export default defineConfig({
-  base: './',
+  base: '/tcm-eval/',
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'dist',

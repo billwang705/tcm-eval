@@ -1,87 +1,125 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
-import { Download } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import type { OcrBenchmarkData, OcrModel, ThemeMode } from '../types/eval';
 import { exportElementAsPng } from '../utils/exportImage';
+import {
+  computeParetoFrontier,
+  formatOcrVram,
+  summarizeItemSources,
+} from '../utils/formatters';
+import { FSelect } from './FSelect';
+import { BrandSeal } from './ModelIcon';
 
 interface OcrParetoChartProps {
   data: OcrBenchmarkData;
+  models?: OcrModel[];
+  metricMode?: 'cer' | 'entity_cer';
+  filterSummary?: string;
   theme: ThemeMode;
 }
 
 type YScoreKey = 'overall_score' | 'regular_score' | 'herb_dosage_accuracy';
 
 const DOT_PALETTE = [
-  '#a62c22',
-  '#3e6b58',
-  '#9c7d2c',
-  '#3e5c7c',
-  '#7c4d69',
-  '#72543d',
-  '#3d6e55',
-  '#5d7552',
+  '#144b3f',
+  '#ab3a29',
+  '#936018',
+  '#2b5b84',
+  '#6c4f70',
+  '#2f6c58',
   '#8c4a2e',
-  '#645b7d',
+  '#4b6b50',
+  '#7c5d26',
+  '#4d5c78',
   '#2f6c78',
   '#6c584c',
 ];
 
-export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
+const Y_KEY_SHORT_LABELS: Record<YScoreKey, string> = {
+  overall_score: '综合分（各类版面 100-CER）',
+  regular_score: '常规古籍得分（100-CER）',
+  herb_dosage_accuracy: '药名/剂量实体准确率（%）',
+};
+
+export function OcrParetoChart({
+  data,
+  models,
+  metricMode,
+  filterSummary,
+  theme,
+}: OcrParetoChartProps) {
   const [yKey, setYKey] = useState<YScoreKey>('overall_score');
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<echarts.ECharts | null>(null);
 
-  // Identify Pareto-optimal models (faster + higher score) so we draw iconic dashed projection drop-lines like Image 2
-  const paretoIds = useMemo(() => {
-    const sorted = [...data.models].sort((a, b) => a.latency_sec_per_page - b.latency_sec_per_page);
-    const ids = new Set<string>();
-    let bestScore = -Infinity;
-    for (const m of sorted) {
-      const score = m[yKey];
-      if (score > bestScore) {
-        bestScore = score;
-        ids.add(m.id);
-      }
+  // Sync Y axis automatically when parent switches between CER and Entity CER
+  useEffect(() => {
+    if (metricMode === 'entity_cer') {
+      setYKey('herb_dosage_accuracy');
+    } else if (metricMode === 'cer' && yKey === 'herb_dosage_accuracy') {
+      setYKey('overall_score');
     }
-    return ids;
-  }, [data.models, yKey]);
+  }, [metricMode]);
+
+  const scopedModels = models ?? data.models;
+
+  const sourceSummary = useMemo(
+    () => summarizeItemSources(scopedModels, data.meta.is_demo_data),
+    [scopedModels, data.meta.is_demo_data]
+  );
+
+  const validModels = useMemo(
+    () => scopedModels.filter((m) => m.latency_sec_per_page !== null && m.latency_sec_per_page > 0),
+    [scopedModels]
+  );
+
+  const paretoIds = useMemo(() => {
+    const pts = validModels.map((m) => ({
+      id: m.id,
+      x: m.latency_sec_per_page ?? 9999,
+      y: m[yKey],
+    }));
+    return computeParetoFrontier(pts, true).paretoOptimalIds;
+  }, [validModels, yKey]);
 
   useEffect(() => {
+    if (validModels.length === 0) return;
     if (!chartRef.current) return;
     if (!instanceRef.current) {
       instanceRef.current = echarts.init(chartRef.current);
     }
     const chart = instanceRef.current;
+    chart.resize();
 
     const isXuan = theme === 'xuan';
-    const textColor = isXuan ? '#221c15' : '#111827';
-    const mutedColor = isXuan ? '#6d5e4c' : '#6b7280';
-    const axisBorder = isXuan ? '#d8c7a7' : '#e2e6ec';
-    const plotBg = isXuan ? '#fdfaf3' : '#fafafa';
+    const textColor = isXuan ? '#1e312c' : '#0f172a';
+    const mutedColor = isXuan ? '#596c65' : '#64748b';
+    const axisBorder = isXuan ? '#d4ddd7' : '#cbd5e1';
+    const splitLine = isXuan ? '#dfe5df' : '#e2e8f0';
+    const labelBg = 'rgba(255, 255, 255, 0.9)';
 
     const yLabelMap: Record<YScoreKey, string> = {
-      overall_score: '质量得分（各类版面 100-CER，越高越好）',
+      overall_score: '综合分（各类版面 100-CER，越高越好）',
       regular_score: '常规古籍版面得分（100-CER，越高越好）',
       herb_dosage_accuracy: '药名/炮制/剂量实体准确率（%，越高越好）',
     };
 
     const yMin = yKey === 'regular_score' ? 82 : 68;
 
-    // Build dashed projection markLines for Pareto models (exact homage to reference Image 2!)
     const projectionLines: { coord: [number, number] }[][] = [];
-    for (const m of data.models) {
-      if (paretoIds.has(m.id)) {
+    for (const m of validModels) {
+      if (paretoIds.has(m.id) && m.latency_sec_per_page !== null) {
         const x = m.latency_sec_per_page;
         const y = m[yKey];
-        // Vertical drop line to x-axis
         projectionLines.push([
           { coord: [x, yMin] },
           { coord: [x, y] },
         ]);
-        // Horizontal line to right border
         projectionLines.push([
           { coord: [x, y] },
           { coord: [120, y] },
@@ -90,35 +128,36 @@ export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
     }
 
     const option: echarts.EChartsOption = {
-      animationDuration: 550,
+      animationDuration: 350,
       backgroundColor: 'transparent',
       grid: {
         left: 64,
-        right: 28,
+        right: 36,
         top: 26,
-        bottom: 58,
+        bottom: 56,
         show: true,
-        backgroundColor: plotBg,
+        backgroundColor: '#ffffff',
         borderColor: axisBorder,
       },
       tooltip: {
         trigger: 'item',
-        backgroundColor: isXuan ? '#fffdf8' : '#ffffff',
+        backgroundColor: '#ffffff',
         borderColor: axisBorder,
         textStyle: { color: textColor, fontSize: 12 },
         formatter: (params: unknown) => {
           const p = params as { data?: { raw?: OcrModel } };
           const m = p.data?.raw;
           if (!m) return '';
+          const vram = formatOcrVram(m.min_vram_gb, m.deployment_mode);
           return `
-            <div style="min-width:190px;line-height:1.65">
+            <div style="min-width:195px;line-height:1.65">
               <div style="font-weight:700;font-size:13px;margin-bottom:3px">${m.name}</div>
-              <div>各类版面综合：<b>${m.overall_score.toFixed(1)} 分</b></div>
-              <div>常规古籍版面：<b>${m.regular_score.toFixed(1)} 分</b></div>
-              <div>药名/剂量准确：<b>${m.herb_dosage_accuracy.toFixed(1)}%</b></div>
-              <hr style="margin:5px 0;border:none;border-top:1px solid ${axisBorder}"/>
-              <div>单页耗时：<b>${m.latency_sec_per_page.toFixed(1)} 秒</b> ｜ 显存：<b>${m.min_vram_gb} GB</b></div>
-              <div>坐标粒度：<b>${m.coord_granularity}</b> ｜ API：<b>${m.api_available ? '支持' : '本地独占'}</b></div>
+              <div>综合分（各类版面）：<b>${m.overall_score.toFixed(1)}</b></div>
+              <div>常规古籍得分：<b>${m.regular_score.toFixed(1)}</b></div>
+              <div>药名/剂量准确率：<b>${m.herb_dosage_accuracy.toFixed(1)}%</b></div>
+              <hr style="margin:5px 0;border:none;border-top:1px solid ${splitLine}"/>
+              <div>单页耗时：<b>${m.latency_sec_per_page !== null ? `${m.latency_sec_per_page.toFixed(1)} s` : '未提供'}</b> ｜ 显存：<b>${vram.label}</b></div>
+              <div>坐标粒度：<b>${m.coord_granularity}</b> ｜ 接口：<b>${m.api_available ? '支持' : '无'}</b></div>
             </div>
           `;
         },
@@ -128,25 +167,17 @@ export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
         logBase: 10,
         min: 0.4,
         max: 120,
-        name: '单页耗时（秒，对数轴，越小越好）',
+        name: '单页耗时（秒，对数轴，越短越好）',
         nameLocation: 'middle',
-        nameGap: 36,
-        nameTextStyle: {
-          color: textColor,
-          fontSize: 12,
-          fontWeight: 600,
-          fontFamily: isXuan ? '"Noto Serif SC", serif' : '"Noto Sans SC", sans-serif',
-        },
+        nameGap: 34,
+        nameTextStyle: { color: mutedColor, fontSize: 12, fontWeight: 500 },
         axisLabel: {
           color: mutedColor,
-          fontSize: 11,
-          formatter: (val: number) => {
-            if ([0.5, 1, 5, 10, 20, 50, 100].includes(val)) return String(val);
-            return '';
-          },
+          fontSize: 12,
+          formatter: (val: number) => ([0.5, 1, 5, 10, 20, 50, 100].includes(val) ? String(val) : ''),
         },
         axisTick: { show: false },
-        splitLine: { show: false },
+        splitLine: { show: true, lineStyle: { color: splitLine, type: 'dashed' } },
         axisLine: { lineStyle: { color: axisBorder } },
       },
       yAxis: {
@@ -157,51 +188,52 @@ export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
         name: yLabelMap[yKey],
         nameLocation: 'middle',
         nameGap: 44,
-        nameTextStyle: {
-          color: textColor,
-          fontSize: 12,
-          fontWeight: 600,
-          fontFamily: isXuan ? '"Noto Serif SC", serif' : '"Noto Sans SC", sans-serif',
-        },
-        axisLabel: { color: mutedColor, fontSize: 11 },
-        splitLine: { show: false },
+        nameTextStyle: { color: mutedColor, fontSize: 12, fontWeight: 500 },
+        axisLabel: { color: mutedColor, fontSize: 12 },
+        splitLine: { show: true, lineStyle: { color: splitLine, type: 'dashed' } },
         axisLine: { lineStyle: { color: axisBorder } },
       },
       series: [
         {
           type: 'scatter',
-          symbolSize: (val: number[]) => (val[2] === 1 ? 15 : 12),
+          z: 5,
+          symbolSize: (val: number[]) => (val[2] === 1 ? 14 : 11),
           label: {
             show: true,
             position: 'top',
             distance: 7,
             formatter: '{b}',
             color: textColor,
-            fontSize: 11,
+            backgroundColor: labelBg,
+            padding: [2, 4],
+            borderRadius: 2,
+            fontSize: 12,
             fontWeight: 600,
-            fontFamily: isXuan ? '"Noto Serif SC", Georgia, serif' : '"Noto Sans SC", sans-serif',
+            fontFamily: '"Segoe UI", "Noto Sans SC", sans-serif',
           },
           labelLayout: {
             moveOverlap: 'shiftY',
+            hideOverlap: false,
           },
           markLine: {
             silent: true,
+            z: 1,
             symbol: ['none', 'none'],
             lineStyle: {
               type: 'dashed',
-              width: 1,
-              color: isXuan ? 'rgba(138, 102, 66, 0.42)' : 'rgba(100, 116, 139, 0.35)',
+              width: 1.2,
+              color: isXuan ? 'rgba(20, 75, 63, 0.35)' : 'rgba(29, 78, 216, 0.35)',
             },
             data: projectionLines as never,
           },
-          data: data.models.map((m, idx) => {
+          data: validModels.map((m, idx) => {
             const labelPositionMap: Record<string, 'top' | 'bottom' | 'left' | 'right'> = {
               'paddleocr-vl-1.8': 'left',
               ovisocr3: 'top',
               'hunyuanocr-1.5': 'right',
               'paddleocr-vl-1.6': 'left',
               'xiaomi-ocr-0': 'right',
-              'pp-ocrv6-corr': 'top',
+              'pp-ocrv6-corr': 'right',
               'pp-ocrv6': 'bottom',
               'glm-ocr': 'top',
               'minicpm-ocr': 'bottom',
@@ -211,17 +243,13 @@ export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
             };
             return {
               name: m.name,
-              value: [m.latency_sec_per_page, m[yKey], paretoIds.has(m.id) ? 1 : 0],
+              value: [m.latency_sec_per_page ?? 1, m[yKey], paretoIds.has(m.id) ? 1 : 0],
               raw: m,
-              label: {
-                position: labelPositionMap[m.id] ?? 'top',
-              },
+              label: { position: labelPositionMap[m.id] ?? 'top' },
               itemStyle: {
                 color: DOT_PALETTE[idx % DOT_PALETTE.length],
-                borderColor: paretoIds.has(m.id) ? '#fffdf8' : 'transparent',
+                borderColor: paretoIds.has(m.id) ? '#ffffff' : 'transparent',
                 borderWidth: paretoIds.has(m.id) ? 2 : 0,
-                shadowBlur: paretoIds.has(m.id) ? 8 : 2,
-                shadowColor: 'rgba(0,0,0,0.16)',
               },
             };
           }),
@@ -234,7 +262,7 @@ export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
     const onResize = () => chart.resize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [data.models, paretoIds, theme, yKey]);
+  }, [validModels, paretoIds, theme, yKey]);
 
   useEffect(() => {
     return () => {
@@ -244,79 +272,163 @@ export function OcrParetoChart({ data, theme }: OcrParetoChartProps) {
   }, []);
 
   async function handleExportPareto() {
+    if (validModels.length === 0) return;
+    setExportError(null);
     setExporting(true);
     try {
       await exportElementAsPng(
         exportRef.current,
         `tcm-eval-ocr-pareto-${yKey}-${data.meta.updated_at}.png`,
-        theme === 'xuan' ? '#f4ead6' : '#f8fafc'
+        '#ffffff'
       );
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : '导出效能图 PNG 失败，请重试。');
     } finally {
       setExporting(false);
     }
   }
 
-  const isXuan = theme === 'xuan';
-  const canvasBg = isXuan ? '#f4ead6' : '#ffffff';
-  const borderCol = isXuan ? '#d8c7a7' : 'rgba(15, 23, 42, 0.08)';
-
   return (
-    <div
+    <section
+      id="ocr-pareto"
       ref={exportRef}
-      className="rounded-2xl border p-5 sm:p-7"
-      style={{ backgroundColor: canvasBg, borderColor: borderCol, boxShadow: 'var(--card-shadow)' }}
+      className="border p-5 sm:p-6"
+      style={{
+        backgroundColor: 'var(--f-surface)',
+        borderColor: 'var(--f-border)',
+      }}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="mx-auto text-center">
-          <h3 className="font-display text-xl font-bold tracking-wide sm:text-2xl" style={{ color: 'var(--text-primary)' }}>
-            {data.meta.pareto_title}
-          </h3>
-          <p className="mt-1 text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
-            {data.meta.updated_at} · 横坐标：单页耗时（对数轴）｜纵坐标：质量得分
+      {/* Export-only brand header */}
+      <div
+        className="f-export-only mb-4 items-center justify-between border-b pb-3"
+        style={{ borderColor: 'var(--f-border)' }}
+      >
+        <div className="flex items-center gap-2.5">
+          <BrandSeal size={28} />
+          <span className="font-display text-base font-bold" style={{ color: 'var(--f-deep)' }}>
+            {SITE_CONFIG.brandZh} · {SITE_CONFIG.brandEn}
+          </span>
+          <span className="text-xs font-semibold" style={{ color: 'var(--f-red)' }}>
+            {sourceSummary.exportStatusLabel}
+          </span>
+        </div>
+        <span className="text-xs tabular-nums" style={{ color: 'var(--f-secondary)' }}>
+          协议 {data.meta.version} · 数据日期 {data.meta.updated_at}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="font-display text-lg font-bold" style={{ color: 'var(--f-deep)' }}>
+              {data.meta.pareto_title}
+            </h2>
+            {sourceSummary.hasDemo && (
+              <span
+                className="rounded-[2px] border px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
+                style={{
+                  backgroundColor: 'var(--accent-seal-soft)',
+                  color: 'var(--f-red)',
+                  borderColor: 'rgba(171, 58, 41, 0.24)',
+                }}
+              >
+                演示数据
+              </span>
+            )}
+          </div>
+          <p className="text-xs tabular-nums" style={{ color: 'var(--f-secondary)' }}>
+            横轴：单页耗时（秒，对数轴） ｜ 纵轴：{Y_KEY_SHORT_LABELS[yKey]} ｜ 绘入：{validModels.length}/{data.models.length} 款模型
+            {filterSummary ? `（${filterSummary}）` : ''}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2" data-export-ignore="true">
-          <select
+        <div className="flex flex-wrap items-center gap-2.5" data-export-ignore="true">
+          <FSelect
             value={yKey}
             onChange={(e) => setYKey(e.target.value as YScoreKey)}
-            className="rounded-lg px-2.5 py-1.5 text-xs outline-none cursor-pointer"
-            style={{
-              backgroundColor: 'var(--bg-surface-alt)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <option value="overall_score">纵轴：各类版面得分</option>
-            <option value="regular_score">纵轴：常规古籍得分</option>
-            <option value="herb_dosage_accuracy">纵轴：药名/剂量准确率</option>
-          </select>
+            ariaLabel="选择 OCR 散点图纵轴指标"
+            bordered
+            options={[
+              { value: 'overall_score', label: '纵轴：综合分（各类版面）' },
+              { value: 'regular_score', label: '纵轴：常规古籍得分' },
+              { value: 'herb_dosage_accuracy', label: '纵轴：药名/剂量准确率' },
+            ]}
+          />
 
           <button
             type="button"
-            disabled={exporting}
+            disabled={exporting || validModels.length === 0}
             onClick={handleExportPareto}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--bg-surface-alt)',
-              color: 'var(--text-primary)',
-            }}
+            className="f-btn-outline"
           >
-            <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>{exporting ? '导出中...' : '导出散点图 PNG'}</span>
+            <Download className="h-4 w-4" strokeWidth={1.75} />
+            <span>{exporting ? '导出中...' : '导出效能图'}</span>
           </button>
         </div>
       </div>
 
-      <div ref={chartRef} className="mt-3 h-[430px] w-full sm:h-[470px]" />
+      {exportError && (
+        <div
+          role="alert"
+          data-export-ignore="true"
+          className="mt-3 flex items-center justify-between gap-2 rounded-[3px] border px-3 py-2 text-xs"
+          style={{
+            backgroundColor: 'var(--accent-seal-soft)',
+            borderColor: 'var(--f-red)',
+            color: 'var(--f-ink)',
+          }}
+        >
+          <span>
+            <strong>导出失败：</strong>
+            {exportError}
+          </span>
+          <button
+            type="button"
+            onClick={() => setExportError(null)}
+            aria-label="关闭导出错误提示"
+            className="p-0.5 cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-[11px]" style={{ borderColor: borderCol, color: 'var(--text-muted)' }}>
-        <span>
-          * 左上角越接近帕累托前沿（速度更快、得分更高）；生产部署可按“极速初筛 → 精校复核”双阶段组合选型。
-        </span>
-        <span className="font-display font-semibold" style={{ color: isXuan ? 'var(--accent-seal)' : 'var(--text-muted)' }}>
-          {SITE_CONFIG.watermark}
-        </span>
+      <div className={validModels.length > 0 ? 'mt-3 block' : 'hidden'}>
+        <div ref={chartRef} className="h-[400px] w-full sm:h-[430px]" />
       </div>
-    </div>
+      {validModels.length === 0 && (
+        <div
+          className="mt-3 flex h-56 items-center justify-center border text-sm"
+          style={{
+            backgroundColor: 'var(--f-subtle-bg)',
+            borderColor: 'var(--f-rule)',
+            color: 'var(--f-secondary)',
+          }}
+        >
+          当前筛选条件下暂无具备有效单页耗时的模型
+        </div>
+      )}
+
+      <div
+        className="mt-3 space-y-1 border-t pt-3 pr-4 text-xs"
+        style={{ borderColor: 'var(--f-deep)', color: 'var(--f-secondary)' }}
+      >
+        <p className="w-full leading-relaxed">
+          虚线投影标示当前纵轴指标下的耗时-质量效能前沿点（同耗时先保留最高得分，再取速度更快、得分更高包络）。
+        </p>
+        <p className="w-full leading-relaxed tabular-nums">
+          <span className="whitespace-nowrap">
+            范围：{validModels.length}/{data.models.length} 款模型{filterSummary ? `（${filterSummary}）` : ''}
+          </span>{' '}
+          · <span className="whitespace-nowrap">纵轴：{Y_KEY_SHORT_LABELS[yKey]}</span> ｜{' '}
+          <span className="whitespace-nowrap">
+            {SITE_CONFIG.brandZh} · {SITE_CONFIG.brandEn}
+          </span>{' '}
+          ｜ <span className="whitespace-nowrap">{sourceSummary.exportStatusLabel}</span> ｜{' '}
+          <span className="whitespace-nowrap">协议 {data.meta.version}</span> ｜{' '}
+          <span className="whitespace-nowrap">数据日期 {data.meta.updated_at}</span>
+        </p>
+      </div>
+    </section>
   );
 }

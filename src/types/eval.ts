@@ -2,14 +2,38 @@ export type ThemeMode = 'xuan' | 'modern';
 
 export type NavTab = 'clinical' | 'ocr' | 'benchmarks' | 'cases';
 
+export type DataSourceType = 'demo' | 'measured' | 'third_party' | 'vendor' | 'paper';
+
+export type ScoreBasisType = 'raw_weighted' | 'demo_preset' | 'displayed_subscores' | 'external_reported';
+
+export type SafetyStatus = 'pass' | 'warning' | 'redline_fail' | 'untested';
+
+export type DeploymentMode = 'api_only' | 'local' | 'hybrid';
+
 export interface ClinicalModelScores {
   overall: number;
-  l1_foundation: number;
-  l2_clinical_reasoning: number;
-  l2_perturbation: number;
-  l3_multi_turn: number;
-  l0_safety: number;
-  hallucination_citation_acc: number;
+  l1_foundation: number | null;
+  l2_clinical_reasoning: number | null;
+  l2_perturbation: number | null;
+  l3_multi_turn: number | null;
+  l0_safety: number | null;
+  hallucination_citation_acc: number | null;
+}
+
+export interface ClinicalRawScores {
+  l1_foundation?: number;
+  l2_clinical_reasoning?: number;
+  l2_perturbation?: number;
+  l3_multi_turn?: number;
+  l0_safety?: number;
+}
+
+export interface ClinicalEngineering {
+  deployment_mode?: DeploymentMode;
+  cost_per_1k_consults_cny: number | null;
+  tokens_per_sec: number | null;
+  ttft_sec: number | null;
+  min_vram_gb: number | null;
 }
 
 export interface ClinicalModel {
@@ -17,20 +41,19 @@ export interface ClinicalModel {
   name: string;
   organization: string;
   release_date?: string;
+  source_type?: DataSourceType;
+  score_basis?: ScoreBasisType;
+  external_source_note?: string;
   category: 'closed' | 'open' | 'tcm_vertical';
   parameter_size: string;
   license: string;
   thinking_mode: 'high' | 'medium' | 'standard';
   rag_enabled: boolean;
   scores: ClinicalModelScores;
-  safety_status: 'pass' | 'warning' | 'redline_fail';
+  raw_scores?: ClinicalRawScores;
+  safety_status: SafetyStatus | null;
   safety_notes?: string;
-  engineering: {
-    cost_per_1k_consults_cny: number;
-    tokens_per_sec: number;
-    ttft_sec: number;
-    min_vram_gb: number | null;
-  };
+  engineering: ClinicalEngineering;
   provenance: {
     dataset_version: string;
     eval_date: string;
@@ -39,20 +62,24 @@ export interface ClinicalModel {
   };
 }
 
+export interface ClinicalWeights {
+  l1_foundation: number;
+  l2_clinical_reasoning: number;
+  l2_perturbation: number;
+  l3_multi_turn: number;
+  l0_safety: number;
+}
+
 export interface ClinicalLeaderboardData {
   meta: {
     version: string;
     updated_at: string;
     is_demo_data: boolean;
+    data_status?: 'demo' | 'measured' | 'mixed';
     hardware_note?: string;
     eval_protocol: string;
-    weights: {
-      l1_foundation: number;
-      l2_clinical_reasoning: number;
-      l2_perturbation: number;
-      l3_multi_turn: number;
-      l0_safety: number;
-    };
+    scoring_rule_note?: string;
+    weights: ClinicalWeights;
   };
   models: ClinicalModel[];
 }
@@ -69,6 +96,10 @@ export interface OcrModel {
   id: string;
   name: string;
   organization: string;
+  source_type?: DataSourceType;
+  score_basis?: ScoreBasisType;
+  external_source_note?: string;
+  deployment_mode?: DeploymentMode;
   license?: string;
   params?: string;
   cer_by_category: Record<string, number>;
@@ -76,10 +107,10 @@ export interface OcrModel {
   regular_score: number;
   overall_score: number;
   herb_dosage_accuracy: number;
-  latency_sec_per_page: number;
+  latency_sec_per_page: number | null;
   coord_granularity: '逐字' | '行列' | '段落' | '无';
   api_available: boolean;
-  min_vram_gb: number;
+  min_vram_gb: number | null;
 }
 
 export interface OcrBenchmarkData {
@@ -89,6 +120,9 @@ export interface OcrBenchmarkData {
     version: string;
     updated_at: string;
     is_demo_data: boolean;
+    data_status?: 'demo' | 'measured' | 'mixed';
+    aggregation_formula?: 'category_macro_mean' | 'page_weighted_mean' | 'char_micro_mean';
+    aggregation_note?: string;
     hardware_footnote: string;
     sample_summary?: string;
   };
@@ -106,27 +140,41 @@ export interface BenchmarkEntry {
   updated_at: string;
   origin: string;
   total_samples: number;
+  sample_unit?: string;
+  secondary_scale?: string;
+  scale_nature?: 'planned_catalog' | 'measured_active' | 'external_anchor' | 'standard_mapping';
+  evaluated_samples?: number | null;
+  evaluated_note?: string;
+  split_applicable?: boolean;
   public_ratio: number;
   private_ratio: number;
+  scoring_weight_note?: string;
+  contamination_risk?: string;
   languages_modalities: string[];
   evaluation_method: string;
   judge_agreement?: string;
+  measured_agreement?: string | null;
   anti_contamination: string;
   summary: string;
   subtasks: {
     name: string;
-    count: number;
+    count: number | null;
+    count_note?: string;
     metric: string;
   }[];
   prompt_protocol: string;
   license?: string;
-  source_url?: string;
+  source_url?: string | null;
+  source_label?: string;
+  source_verified?: boolean;
 }
 
 export interface BenchmarkDirectoryData {
   meta: {
     version: string;
     updated_at: string;
+    data_status?: 'planned_preview' | 'active_release' | 'mixed';
+    scope_note?: string;
   };
   benchmarks: BenchmarkEntry[];
 }
@@ -134,6 +182,7 @@ export interface BenchmarkDirectoryData {
 export interface ClinicalBadCase {
   id: string;
   title: string;
+  source_type?: DataSourceType;
   domain_tag: string;
   difficulty: string;
   has_perturbation: boolean;
@@ -161,6 +210,7 @@ export interface ClinicalBadCase {
 export interface OcrBadCase {
   id: string;
   title: string;
+  source_type?: DataSourceType;
   layout_type: string;
   source_era: string;
   difficulty: string;
@@ -190,6 +240,7 @@ export interface BadCasesData {
     version: string;
     updated_at: string;
     is_demo_data: boolean;
+    data_status?: 'demo' | 'measured' | 'mixed';
   };
   clinical_cases: ClinicalBadCase[];
   ocr_cases: OcrBadCase[];
